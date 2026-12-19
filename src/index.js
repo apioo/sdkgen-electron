@@ -28,6 +28,7 @@ ipcMain.handle('file:write-models', async (event, { outputDir, files }) => {
 
     for (const file of files) {
       const filePath = path.join(outputDir, file.file);
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
       fs.writeFileSync(filePath, file.content, 'utf8');
     }
 
