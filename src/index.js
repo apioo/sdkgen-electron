@@ -27,7 +27,17 @@ ipcMain.handle('file:write-models', async (event, { outputDir, files }) => {
     }
 
     for (const file of files) {
-      const filePath = path.join(outputDir, file.file);
+      const filePath = path.resolve(outputDir, file.file);
+      const relativePath = path.relative(outputDir, filePath);
+      if (relativePath === '..' || relativePath.startsWith('..' + path.sep) || path.isAbsolute(relativePath)) {
+        throw new Error('Received a file outside of the output directory: ' + file.file);
+      }
+
+      // scaffold files contain the code of the user, so we never overwrite them
+      if (file.scaffold && fs.existsSync(filePath)) {
+        continue;
+      }
+
       fs.mkdirSync(path.dirname(filePath), { recursive: true });
       fs.writeFileSync(filePath, file.content, 'utf8');
     }
